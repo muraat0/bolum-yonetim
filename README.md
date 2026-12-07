@@ -1,109 +1,191 @@
-# Bölüm Yönetim Sistemi
+<div align="center">
 
-Üniversite bölümleri için öğretmen / öğrenci / bölüm yöneticisi yönetim sistemi.
-Yoklama **üç yöntemle** alınabilir: manuel işaretleme, Excel/CSV ile toplu yükleme,
-ve QR kod ile öğrencinin kendi kendine yoklama vermesi.
+# 🎓 Bölüm Yönetim Sistemi
 
-## Kurulum ve çalıştırma
+**Üniversite bölümleri için akademik kurul, toplantı, görev, ders yükü ve sınav koordinasyon portalı**
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JSON](https://img.shields.io/badge/Veritabanı-JSON-5E5C5C?style=for-the-badge&logo=json&logoColor=white)
+
+![Durum](https://img.shields.io/badge/durum-aktif-brightgreen?style=flat-square)
+![Dil](https://img.shields.io/badge/dil-Türkçe-red?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=flat-square)
+
+[✨ Özellikler](#-özellikler) •
+[🚀 Kurulum](#-kurulum) •
+[🔑 Demo Hesaplar](#-demo-hesaplar) •
+[🗂️ Proje Yapısı](#️-proje-yapısı) •
+[🔌 API](#-api-uçları)
+
+</div>
+
+---
+
+## 📖 Hakkında
+
+**Bölüm Yönetim Sistemi**, bir üniversite bölümünün günlük akademik işlerini tek bir yerden yönetmek için geliştirilmiş bir web uygulamasıdır. Bölüm başkanı ve akademisyenler toplantıları planlar, komisyon görevlerini takip eder, ders yüklerini ve sınav takvimini düzenler, duyuru paylaşır ve kendi aralarında yazışır.
+
+> 💡 Ayrı bir veritabanı sunucusu gerekmez. Tüm veriler tek bir JSON dosyasında tutulur, `baslat.bat` dosyasına çift tıklamak çalıştırmaya yeter.
+
+---
+
+## ✨ Özellikler
+
+| | Modül | Açıklama |
+|:-:|---|---|
+| 🏛️ | **Bölümler** | Bölüm ekleme/silme, bölüm bazında akademisyen ve ders sayıları |
+| 👩‍🏫 | **Akademik Kadro** | Unvan, ofis, dahili telefon ve uzmanlık alanlarıyla akademisyen rehberi |
+| 📅 | **Toplantılar** | Gündem, yer ve saat belirleme, katılım bildirimi (RSVP), karar tutanağı |
+| ✅ | **Komisyon Görevleri** | Öncelik ve son tarih ile görev atama, `bekliyor → devam → tamamlandı` akışı |
+| 📚 | **Dersler** | Kredi, AKTS, dönem, ders saati, derslik ve haftalık izlence |
+| 📝 | **Sınav Koordinasyonu** | Sınav tarihi, saati, salonu ve gözetmen ataması |
+| 📢 | **Duyurular** | Kategorili ve sabitlenebilir duyurular, okundu takibi |
+| ☕ | **Lounge** | Akademisyenler arası paylaşım ve yanıtlaşma alanı |
+
+### 👥 Roller
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+#### 🛡️ Bölüm Yöneticisi
+- Bölüm ve akademisyen hesabı oluşturur
+- Dersleri akademisyenlere atar
+- Tüm toplantı, görev ve sınavları yönetir
+- Bölüm geneli istatistikleri görür
+
+</td>
+<td width="50%" valign="top">
+
+#### 👨‍🏫 Akademisyen
+- Kendi derslerini ve izlencelerini düzenler
+- Toplantılara katılım bildirir, toplantı düzenler
+- Kendisine atanan görevleri günceller
+- Duyuru ve lounge paylaşımı yapar
+
+</td>
+</tr>
+</table>
+
+### 🔒 Güvenlik
+
+- 🔐 Şifreler `crypto.scrypt` ile tuzlanarak hash'lenir
+- 🍪 Oturumlar 14 gün geçerli çerezle saklanır, sunucu yeniden başlasa da korunur
+- 🚫 Açık kayıt yoktur, hesapları yalnızca bölüm yöneticisi oluşturur
+- 🧱 Her işlemde rol ve sahiplik kontrolü yapılır
+
+---
+
+## 🚀 Kurulum
+
+### ⚡ Hızlı başlangıç (Windows)
+
+`baslat.bat` dosyasına **çift tıkla**. Bağımlılıkları kurar, demo veriyi yükler, sunucuyu başlatır ve tarayıcıyı açar. 🎉
+
+### 🛠️ Manuel kurulum
+
+> Gereksinim: [Node.js](https://nodejs.org) 18 veya üzeri
 
 ```bash
+# 1️⃣ Depoyu klonla
+git clone https://github.com/muraat0/bolum-yonetim.git
+cd bolum-yonetim
+
+# 2️⃣ Bağımlılıkları kur
 npm install
-npm run seed      # demo veri oluşturur (isteğe bağlı, --reset ile sıfırlar)
-npm start         # http://localhost:3000
+
+# 3️⃣ Demo veriyi oluştur (isteğe bağlı)
+npm run seed
+
+# 4️⃣ Sunucuyu başlat
+npm start
 ```
 
-**Windows:** `baslat.bat` dosyasına çift tıkla — bağımlılıkları kurar, demo veriyi
-yükler, tarayıcıyı açar ve sunucuyu başlatır.
+Ardından tarayıcıda 👉 **http://localhost:3000**
 
-### Demo hesaplar (şifre `123456`)
-- **Bölüm yöneticisi:** `admin@ornek.com`
-- **Öğretmen:** `ogretmen@ornek.com`
-- **Öğrenci:** `ogrenci1@ornek.com` (öğrenci no: `2021001`)
+### ⚙️ Ortam değişkenleri
 
-## Roller ve özellikler
+`.env.example` dosyasını `.env` olarak kopyalayıp düzenleyebilirsin:
 
-### Bölüm Yöneticisi (Admin)
-- Bölüm ekleme/silme
-- Öğretmen ve öğrenci hesapları oluşturma (şifre belirler, bölüme atar)
-- Ders oluşturma (bölüm + öğretmen ataması)
-- **Yoklama kontrolü:** herhangi bir dersin oturumlarını açıp yoklamayı inceler/düzenler (öğretmenle aynı ekran)
-- **Genel duyuru** paylaşma (tüm kullanıcılara görünür)
-- Tüm derslerin devam oranlarını gösteren istatistik ekranı
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `PORT` | `3000` | Sunucu portu |
+| `PUBLIC_URL` | — | İnternete açık adres (ör. `https://bolum.universite.edu.tr`) |
+| `TRUST_PROXY` | — | nginx / Caddy / Cloudflare Tunnel arkasındaysa `1` |
 
-### Öğretmen
-- Kendisine atanmış dersleri görür
-- Derse öğrenci ekler (tek tek öğrenci no/e-posta ile, ya da CSV ile toplu)
-- Her ders için **oturum** (yoklama günü) oluşturur
-- Yoklamayı üç yoldan alabilir:
-  1. **Manuel:** öğrenci listesinde Var/Yok/İzinli düğmeleri ile işaretleyip kaydeder
-  2. **Excel/CSV içe aktarma:** `ogrenci_no` ve `durum` sütunlu bir dosya yükler
-  3. **QR kod:** oturumda QR açar (süre belirler), öğrenciler telefonlarıyla
-     okutup kendi yoklamalarını verir; öğretmen ekranda canlı sayaç görür
-- Geçmiş oturumları ve yoklama oranlarını izler, yoklama tablosunu **CSV olarak indirir**
-- Ders duyurusu paylaşır (o derse kayıtlı öğrenciler görür)
+---
 
-### Öğrenci
-- Kayıtlı olduğu dersleri görür
-- Her ders için yoklama geçmişini ve devam yüzdesini görür
-- QR kodu okutarak (ya da linke tıklayarak) o an açık olan yoklamaya katılır
-- Genel ve ders duyurularını tek bir "Duyurular" sekmesinde takip eder
+## 🔑 Demo Hesaplar
 
-## Excel/CSV formatı
+`npm run seed` sonrası kullanılabilir. Tüm hesapların şifresi **`123456`**.
 
-**Öğrenci listesi yüklerken** (derse toplu öğrenci ekleme): tek sütun yeterli —
-`ogrenci_no` (ya da `email`). Örnek:
+| Rol | E-posta |
+|---|---|
+| 🛡️ Bölüm Yöneticisi | `admin@ornek.com` |
+| 👨‍🏫 Akademisyen | `ogretmen@ornek.com` |
+
+> 🔄 Demo veriyi sıfırlamak için: `npm run seed -- --reset`
+
+---
+
+## 🗂️ Proje Yapısı
 
 ```
-ogrenci_no
-2021001
-2021002
+bolum-yonetim/
+├── 📁 backend/
+│   ├── server.js     🌐 REST API + statik dosya sunucusu (Express)
+│   ├── db.js         💾 Veri katmanı (data/db.json)
+│   ├── auth.js       🔐 Şifre hash'leme (crypto.scrypt)
+│   ├── csv.js        📄 CSV ayrıştırıcı
+│   └── seed.js       🌱 Demo veri
+├── 📁 frontend/
+│   ├── index.html    🏠 Tek sayfa uygulama (SPA)
+│   ├── app.js        ⚙️ Arayüz mantığı (bağımlılıksız Vanilla JS)
+│   └── style.css     🎨 Stiller
+├── 📁 data/          🗄️ db.json (git'e dahil edilmez)
+├── baslat.bat        ▶️ Windows için tek tıkla başlatıcı
+└── package.json
 ```
 
-**Yoklama içe aktarırken** (bir oturum için): iki sütun —
+---
 
-```
-ogrenci_no,durum
-2021001,var
-2021002,yok
-2021003,izinli
-```
+## 🔌 API Uçları
 
-`durum` sütunu boş bırakılırsa "var" kabul edilir. Dosyayı Excel'de hazırlayıp
-**"CSV UTF-8 (Virgülle ayrılmış)"** olarak kaydet, sonra yükle.
+<details>
+<summary><b>Tüm uçları görmek için tıkla</b> 👇</summary>
 
-## QR kod ve telefon erişimi
+| Modül | Uçlar |
+|---|---|
+| 🔑 Kimlik | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/me` |
+| 🏛️ Bölümler | `GET` `POST /api/departments` · `DELETE /api/departments/:id` |
+| 👩‍🏫 Kadro | `GET /api/faculty` · `GET` `POST /api/admin/users` · `PUT` `DELETE /api/admin/users/:id` |
+| 📅 Toplantılar | `GET` `POST /api/meetings` · `POST /api/meetings/:id/rsvp` · `PUT /api/meetings/:id/decisions` · `DELETE /api/meetings/:id` |
+| ✅ Görevler | `GET` `POST /api/tasks` · `PUT /api/tasks/:id/status` · `DELETE /api/tasks/:id` |
+| 📚 Dersler | `GET` `POST /api/courses` · `PUT` `DELETE /api/courses/:id` |
+| 📝 Sınavlar | `GET` `POST /api/exams` · `DELETE /api/exams/:id` |
+| 📢 Duyurular | `GET` `POST /api/announcements` · `POST /api/announcements/:id/read` · `DELETE /api/announcements/:id` |
+| ☕ Lounge | `GET` `POST /api/lounge` · `POST /api/lounge/:id/replies` · `DELETE /api/lounge/:id` |
 
-QR içindeki adres telefonlardan açılabilmelidir; `localhost` telefonda çalışmaz.
-Sunucu başlarken aynı Wi-Fi ağındaki adresini konsola yazar (örn. `http://192.168.1.20:3000`) —
-QR kod otomatik olarak bu adresi kullanır. İnternete açık bir sunucuda adres için:
+</details>
 
-```bash
-PUBLIC_URL=https://yoklama.universite.edu.tr npm start
-```
+---
 
-QR görseli sunucu tarafında (`qrcode` paketiyle) üretilir, harici bir servise istek atılmaz.
+## 💾 Veri Saklama
 
-## Veri saklama
+Tüm veriler `data/db.json` dosyasında JSON olarak tutulur. Sıfırdan başlamak için dosyayı silip `npm run seed` çalıştırman yeterli.
 
-Varsayılan olarak tüm veriler `data/db.json` dosyasında JSON olarak tutulur — ayrı bir
-veritabanı sunucusu kurmaya gerek yok. Dosyayı silip `npm run seed` çalıştırarak
-sıfırdan başlayabilirsin. Üretim ortamında bu dosyayı düzenli olarak yedekle.
+> ⚠️ Gerçek kullanımda bu dosyayı **düzenli olarak yedekle** ve demo şifrelerini değiştir.
 
-## Yapı
+---
 
-```
-backend/server.js   REST API + statik dosya sunucusu (Express)
-backend/db.js        veri katmanı: data/db.json
-backend/auth.js       şifre hash'leme (crypto.scrypt)
-backend/csv.js         basit CSV ayrıştırıcı (Excel/CSV içe aktarma için)
-backend/seed.js         demo veri
-frontend/            index.html, style.css, app.js (bağımlılıksız vanilla JS, SPA)
-```
+<div align="center">
 
-## Notlar
+👨‍💻 Geliştirici: **[Murat Agit Çınar](https://github.com/muraat0)** · 🌐 [cinarsoftware.com](https://www.cinarsoftware.com)
 
-- Oturumlar (login) sunucu belleğinde tutulur; sunucuyu yeniden başlatınca herkesin
-  tekrar giriş yapması gerekir.
-- Hesaplar yalnızca bölüm yöneticisi tarafından oluşturulur (açık kayıt yoktur) —
-  üniversite ortamında kontrollü hesap yönetimi için uygundur.
-- Mobilde tarayıcıdan kullanılabilir; ekrana sığacak şekilde tasarlanmıştır.
+⭐ Projeyi beğendiysen yıldız vermeyi unutma!
+
+</div>
