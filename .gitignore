@@ -1,3 +1,44 @@
+# ── Bağımlılıklar ──
 node_modules/
+jspm_packages/
+
+# ── Uygulama verisi (gerçek kullanıcı verisi, yüklenmez) ──
 data/db.json
+data/*.bak
+uploads/
+
+# ── Ortam değişkenleri / gizli bilgiler (.env.example hariç) ──
 .env
+.env.*
+!.env.example
+
+# ── Loglar ──
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Derleme / önbellek ──
+dist/
+build/
+coverage/
+.cache/
+.npm/
+.eslintcache
+
+# ── Editör / IDE ──
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# ── İşletim sistemi ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Yerel araç çıktıları ──
+graphify-out/
+.claude/
