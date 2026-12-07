@@ -1,0 +1,16 @@
+{
+  "name": "bolum-yonetim",
+  "version": "1.0.0",
+  "description": "Üniversite bölüm yönetim sistemi — öğretmen/öğrenci/yönetici ve yoklama (manuel + Excel/CSV + QR)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.3",
+    "dotenv": "^16.4.5"
+  }
+}
