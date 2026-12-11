@@ -15,6 +15,7 @@
 ![Dil](https://img.shields.io/badge/dil-Türkçe-red?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=flat-square)
 
+[🖼️ Ekran Görüntüleri](#️-ekran-görüntüleri) •
 [✨ Özellikler](#-özellikler) •
 [🚀 Kurulum](#-kurulum) •
 [🔑 Demo Hesaplar](#-demo-hesaplar) •
@@ -30,6 +31,22 @@
 **Bölüm Yönetim Sistemi**, bir üniversite bölümünün günlük akademik işlerini tek bir yerden yönetmek için geliştirilmiş bir web uygulamasıdır. Bölüm başkanı ve akademisyenler toplantıları planlar, komisyon görevlerini takip eder, ders yüklerini ve sınav takvimini düzenler, duyuru paylaşır ve kendi aralarında yazışır.
 
 > 💡 Ayrı bir veritabanı sunucusu gerekmez. Tüm veriler tek bir JSON dosyasında tutulur, `baslat.bat` dosyasına çift tıklamak çalıştırmaya yeter.
+
+---
+
+## 🖼️ Ekran Görüntüleri
+
+<!-- TODO: Ekran görüntülerini docs/ klasörüne ekleyip aşağıdaki satırların yorumunu kaldır.
+| Giriş | Pano |
+|:-:|:-:|
+| ![Giriş ekranı](docs/giris.png) | ![Pano](docs/pano.png) |
+
+| Toplantılar | Dersler |
+|:-:|:-:|
+| ![Toplantılar](docs/toplantilar.png) | ![Dersler](docs/dersler.png) |
+-->
+
+> 📸 Ekran görüntüleri yakında eklenecek.
 
 ---
 
@@ -86,6 +103,8 @@
 
 `baslat.bat` dosyasına **çift tıkla**. Bağımlılıkları kurar, demo veriyi yükler, sunucuyu başlatır ve tarayıcıyı açar. 🎉
 
+> ⚠️ `baslat.bat` açılırken bilgisayarda çalışan **tüm** `node.exe` işlemlerini kapatır. Başka bir Node.js uygulaman açıksa manuel kurulumu kullan.
+
 ### 🛠️ Manuel kurulum
 
 > Gereksinim: [Node.js](https://nodejs.org) 18 veya üzeri
@@ -107,6 +126,8 @@ npm start
 
 Ardından tarayıcıda 👉 **http://localhost:3000**
 
+Sunucu açılırken konsola yerel ağ adresini de yazar; aynı ağdaki başka bir cihazdan bu adresle bağlanabilirsin.
+
 ### ⚙️ Ortam değişkenleri
 
 `.env.example` dosyasını `.env` olarak kopyalayıp düzenleyebilirsin:
@@ -114,8 +135,7 @@ Ardından tarayıcıda 👉 **http://localhost:3000**
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `PORT` | `3000` | Sunucu portu |
-| `PUBLIC_URL` | — | İnternete açık adres (ör. `https://bolum.universite.edu.tr`) |
-| `TRUST_PROXY` | — | nginx / Caddy / Cloudflare Tunnel arkasındaysa `1` |
+| `TRUST_PROXY` | — | HTTPS sunan bir ters vekil (nginx / Caddy / Cloudflare Tunnel) arkasındaysa `1`; oturum çerezine `Secure` bayrağı eklenir |
 
 ---
 
@@ -161,6 +181,7 @@ bolum-yonetim/
 | Modül | Uçlar |
 |---|---|
 | 🔑 Kimlik | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/me` |
+| 🔔 Özet | `GET /api/sidebar-pulse` (yaklaşan toplantı ve sınavlar, okunmamış duyurular, açık görevler) |
 | 🏛️ Bölümler | `GET` `POST /api/departments` · `DELETE /api/departments/:id` |
 | 👩‍🏫 Kadro | `GET /api/faculty` · `GET` `POST /api/admin/users` · `PUT` `DELETE /api/admin/users/:id` |
 | 📅 Toplantılar | `GET` `POST /api/meetings` · `POST /api/meetings/:id/rsvp` · `PUT /api/meetings/:id/decisions` · `DELETE /api/meetings/:id` |
@@ -168,7 +189,7 @@ bolum-yonetim/
 | 📚 Dersler | `GET` `POST /api/courses` · `PUT` `DELETE /api/courses/:id` |
 | 📝 Sınavlar | `GET` `POST /api/exams` · `DELETE /api/exams/:id` |
 | 📢 Duyurular | `GET` `POST /api/announcements` · `POST /api/announcements/:id/read` · `DELETE /api/announcements/:id` |
-| ☕ Lounge | `GET` `POST /api/lounge` · `POST /api/lounge/:id/replies` · `DELETE /api/lounge/:id` |
+| ☕ Lounge | `GET` `POST /api/lounge` · `POST /api/lounge/:id/replies` · `DELETE /api/lounge/:id` · `DELETE /api/lounge/:postId/replies/:replyId` |
 
 </details>
 
