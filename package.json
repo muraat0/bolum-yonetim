@@ -1,7 +1,7 @@
 {
   "name": "bolum-yonetim",
   "version": "1.0.0",
-  "description": "Üniversite bölüm yönetim sistemi — öğretmen/öğrenci/yönetici ve yoklama (manuel + Excel/CSV + QR)",
+  "description": "Üniversite bölümleri için toplantı, görev, ders, sınav ve duyuru yönetim portalı",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
