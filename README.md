@@ -169,6 +169,7 @@ bolum-yonetim/
 │   ├── session.js    🍪 Oturum ve yetki kontrolü
 │   ├── http.js       🧹 Girdi doğrulama ve hata yönetimi
 │   ├── dates.js      📅 Türkiye saatine göre tarih
+│   ├── lock.js       🔒 Gömülü veritabanının iki kez açılmasını önler
 │   ├── auth.js       🔐 Şifre hash'leme (crypto.scrypt)
 │   └── seed.js       🌱 Demo veri
 ├── 📁 frontend/      🎨 Bağımlılıksız Vanilla JS arayüz
