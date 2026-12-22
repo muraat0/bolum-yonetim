@@ -3,8 +3,7 @@ node_modules/
 jspm_packages/
 
 # ── Uygulama verisi (gerçek kullanıcı verisi, yüklenmez) ──
-data/db.json
-data/*.bak
+data/
 uploads/
 
 # ── Ortam değişkenleri / gizli bilgiler (.env.example hariç) ──

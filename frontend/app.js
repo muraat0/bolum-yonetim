@@ -84,6 +84,11 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function fmtDate(ts) { const d = new Date(ts); return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }
+  // Kullanıcının yerel saatine göre bugünden n gün sonrası (YYYY-AA-GG)
+  function dateInDays(n) {
+    return new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE');
+  }
+
   function fmtShortDate(isoStr) {
     if (!isoStr) return '-';
     const d = new Date(isoStr + 'T12:00:00');
@@ -554,7 +559,7 @@
           <div class="row">
             <div class="field" style="flex:1">
               <label>Toplantı Tarihi</label>
-              <input type="date" id="mDate" value="${new Date().toISOString().slice(0, 10)}" required>
+              <input type="date" id="mDate" value="${dateInDays(0)}" required>
             </div>
             <div class="field" style="flex:1">
               <label>Saat</label>
@@ -859,7 +864,7 @@
             </div>
             <div class="field" style="flex:1">
               <label>Son Teslim Tarihi</label>
-              <input type="date" id="tDue" value="${new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)}">
+              <input type="date" id="tDue" value="${dateInDays(7)}">
             </div>
             <div class="field" style="flex:1">
               <label>Öncelik</label>
@@ -1175,7 +1180,7 @@
                 <option value="Mazeret Sınavı">Mazeret Sınavı</option>
               </select>
             </div>
-            <div class="field" style="flex:1"><label>Sınav Tarihi</label><input type="date" id="exDate" value="${new Date().toISOString().slice(0, 10)}" required></div>
+            <div class="field" style="flex:1"><label>Sınav Tarihi</label><input type="date" id="exDate" value="${dateInDays(0)}" required></div>
           </div>
           <div class="row">
             <div class="field" style="flex:1"><label>Saat</label><input type="time" id="exTime" value="10:00" required></div>
@@ -1210,7 +1215,7 @@
                   <td>${esc(ex.room)}</td>
                   <td>${esc(ex.courseTeacherName)}</td>
                   <td><span class="badge genel">${esc(ex.observerName)}</span></td>
-                  <td style="text-align:right"><button class="link danger-link" data-del-exam="${ex.id}">Sil</button></td>
+                  <td style="text-align:right">${(state.user.role === 'admin' || ex.createdBy === state.user.id || ex.courseTeacherId === state.user.id) ? `<button class="link danger-link" data-del-exam="${ex.id}">Sil</button>` : ''}</td>
                 </tr>
               `).join('') : '<tr><td colspan="7" class="empty">Henüz sınav takvimine eklenmiş bir sınav bulunmuyor.</td></tr>'}
             </tbody>
