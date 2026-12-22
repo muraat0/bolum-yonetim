@@ -9,15 +9,12 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Eski acik kalan sunucu islemleri temizleniyor...
-taskkill /F /IM node.exe >nul 2>nul
-
 if not exist node_modules (
   echo Bagimliliklar kuruluyor, bu islem ilk seferde biraz surebilir...
   call npm install
 )
 
-if not exist data\db.json (
+if not exist data\pg (
   echo Demo veri olusturuluyor...
   call npm run seed
 )

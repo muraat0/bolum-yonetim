@@ -9,9 +9,9 @@
 ![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JSON](https://img.shields.io/badge/Veritabanı-JSON-5E5C5C?style=for-the-badge&logo=json&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 
-![Durum](https://img.shields.io/badge/durum-aktif-brightgreen?style=flat-square)
+[![CI](https://github.com/muraat0/bolum-yonetim/actions/workflows/ci.yml/badge.svg)](https://github.com/muraat0/bolum-yonetim/actions/workflows/ci.yml)
 ![Dil](https://img.shields.io/badge/dil-Türkçe-red?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=flat-square)
 
@@ -30,13 +30,12 @@
 
 **Bölüm Yönetim Sistemi**, bir üniversite bölümünün günlük akademik işlerini tek bir yerden yönetmek için geliştirilmiş bir web uygulamasıdır. Bölüm başkanı ve akademisyenler toplantıları planlar, komisyon görevlerini takip eder, ders yüklerini ve sınav takvimini düzenler, duyuru paylaşır ve kendi aralarında yazışır.
 
-> 💡 Ayrı bir veritabanı sunucusu gerekmez. Tüm veriler tek bir JSON dosyasında tutulur, `baslat.bat` dosyasına çift tıklamak çalıştırmaya yeter.
+> 💡 Denemek için ayrı bir veritabanı sunucusu gerekmez. Uygulama, gömülü PostgreSQL (PGlite) ile açılır; `baslat.bat` dosyasına çift tıklamak yeter. Gerçek kullanımda `DATABASE_URL` ile PostgreSQL sunucusuna bağlanır.
 
 ---
 
 ## 🖼️ Ekran Görüntüleri
 
-<!-- TODO: Ekran görüntülerini docs/ klasörüne ekleyip aşağıdaki satırların yorumunu kaldır.
 | Giriş | Pano |
 |:-:|:-:|
 | ![Giriş ekranı](docs/giris.png) | ![Pano](docs/pano.png) |
@@ -44,9 +43,6 @@
 | Toplantılar | Dersler |
 |:-:|:-:|
 | ![Toplantılar](docs/toplantilar.png) | ![Dersler](docs/dersler.png) |
--->
-
-> 📸 Ekran görüntüleri yakında eklenecek.
 
 ---
 
@@ -94,6 +90,8 @@
 - 🍪 Oturumlar 14 gün geçerli çerezle saklanır, sunucu yeniden başlasa da korunur
 - 🚫 Açık kayıt yoktur, hesapları yalnızca bölüm yöneticisi oluşturur
 - 🧱 Her işlemde rol ve sahiplik kontrolü yapılır
+- ⏳ 15 dakikada 10 hatalı girişten sonra giriş geçici olarak kilitlenir
+- 🧮 Tüm sorgular parametrelidir; ilişkiler yabancı anahtar ve `CHECK` kısıtlarıyla korunur
 
 ---
 
@@ -103,11 +101,9 @@
 
 `baslat.bat` dosyasına **çift tıkla**. Bağımlılıkları kurar, demo veriyi yükler, sunucuyu başlatır ve tarayıcıyı açar. 🎉
 
-> ⚠️ `baslat.bat` açılırken bilgisayarda çalışan **tüm** `node.exe` işlemlerini kapatır. Başka bir Node.js uygulaman açıksa manuel kurulumu kullan.
-
 ### 🛠️ Manuel kurulum
 
-> Gereksinim: [Node.js](https://nodejs.org) 18 veya üzeri
+> Gereksinim: [Node.js](https://nodejs.org) 22 veya üzeri
 
 ```bash
 # 1️⃣ Depoyu klonla
@@ -128,6 +124,13 @@ Ardından tarayıcıda 👉 **http://localhost:3000**
 
 Sunucu açılırken konsola yerel ağ adresini de yazar; aynı ağdaki başka bir cihazdan bu adresle bağlanabilirsin.
 
+### 🐳 Docker ile (PostgreSQL sunucusu dahil)
+
+```bash
+docker compose up --build
+docker compose exec app node backend/seed.js   # demo veri (isteğe bağlı)
+```
+
 ### ⚙️ Ortam değişkenleri
 
 `.env.example` dosyasını `.env` olarak kopyalayıp düzenleyebilirsin:
@@ -135,6 +138,7 @@ Sunucu açılırken konsola yerel ağ adresini de yazar; aynı ağdaki başka bi
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `PORT` | `3000` | Sunucu portu |
+| `DATABASE_URL` | — | PostgreSQL bağlantı adresi. Boşsa gömülü PostgreSQL (`data/pg`) kullanılır |
 | `TRUST_PROXY` | — | HTTPS sunan bir ters vekil (nginx / Caddy / Cloudflare Tunnel) arkasındaysa `1`; oturum çerezine `Secure` bayrağı eklenir |
 
 ---
@@ -157,18 +161,21 @@ Sunucu açılırken konsola yerel ağ adresini de yazar; aynı ağdaki başka bi
 ```
 bolum-yonetim/
 ├── 📁 backend/
-│   ├── server.js     🌐 REST API + statik dosya sunucusu (Express)
-│   ├── db.js         💾 Veri katmanı (data/db.json)
+│   ├── server.js     ▶️ Başlangıç noktası
+│   ├── app.js        🌐 Express uygulaması ve route kayıtları
+│   ├── db.js         💾 PostgreSQL bağlantısı, transaction ve migration
+│   ├── migrations/   🧱 Veritabanı şeması (SQL)
+│   ├── routes/       🔌 Modül başına bir dosya (toplantı, görev, ders…)
+│   ├── session.js    🍪 Oturum ve yetki kontrolü
+│   ├── http.js       🧹 Girdi doğrulama ve hata yönetimi
+│   ├── dates.js      📅 Türkiye saatine göre tarih
 │   ├── auth.js       🔐 Şifre hash'leme (crypto.scrypt)
-│   ├── csv.js        📄 CSV ayrıştırıcı
 │   └── seed.js       🌱 Demo veri
-├── 📁 frontend/
-│   ├── index.html    🏠 Tek sayfa uygulama (SPA)
-│   ├── app.js        ⚙️ Arayüz mantığı (bağımlılıksız Vanilla JS)
-│   └── style.css     🎨 Stiller
-├── 📁 data/          🗄️ db.json (git'e dahil edilmez)
-├── baslat.bat        ▶️ Windows için tek tıkla başlatıcı
-└── package.json
+├── 📁 frontend/      🎨 Bağımlılıksız Vanilla JS arayüz
+├── 📁 test/          🧪 API, kural ve veritabanı testleri
+├── 📁 .github/       ⚙️ CI (testler + Docker)
+├── compose.yaml      🐳 Uygulama + PostgreSQL
+└── baslat.bat        ▶️ Windows için tek tıkla başlatıcı
 ```
 
 ---
@@ -195,11 +202,37 @@ bolum-yonetim/
 
 ---
 
-## 💾 Veri Saklama
+## 💾 Veri Modeli
 
-Tüm veriler `data/db.json` dosyasında JSON olarak tutulur. Sıfırdan başlamak için dosyayı silip `npm run seed` çalıştırman yeterli.
+```mermaid
+erDiagram
+    departments ||--o{ users : "kadro"
+    departments ||--o{ courses : "ders"
+    users ||--o{ courses : "verir"
+    courses ||--o{ exams : "sınav"
+    users ||--o{ meetings : "düzenler"
+    meetings ||--o{ meeting_attendees : "katılım"
+    users ||--o{ meeting_attendees : "yanıt"
+    users ||--o{ tasks : "sorumlu"
+    users ||--o{ announcements : "yazar"
+    announcements ||--o{ announcement_reads : "okundu"
+    lounge_posts ||--o{ lounge_replies : "yanıt"
+    users ||--o{ sessions : "oturum"
+```
 
-> ⚠️ Gerçek kullanımda bu dosyayı **düzenli olarak yedekle** ve demo şifrelerini değiştir.
+Şema `backend/migrations/` klasöründedir. Uygulama açılırken henüz çalışmamış dosyaları sırayla, her birini ayrı bir transaction içinde uygular.
+
+> ⚠️ Gerçek kullanımda veritabanını **düzenli olarak yedekle** ve demo şifrelerini değiştir. Gömülü PostgreSQL'de `npm run seed` komutunu sunucu kapalıyken çalıştır.
+
+---
+
+## 🧪 Testler
+
+```bash
+npm test
+```
+
+Testler gerçek HTTP istekleri ve bellekte çalışan gerçek bir PostgreSQL kullanır; kurulum gerekmez. CI, aynı API testlerini Docker içindeki uygulama ve PostgreSQL sunucusuyla da çalıştırır.
 
 ---
 

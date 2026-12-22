@@ -1,0 +1,25 @@
+# Uygulama + PostgreSQL. Kullanım: docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bolum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yalnizca-yerel}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bolum"]
+      interval: 2s
+      retries: 15
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-yalnizca-yerel}@db:5432/bolum
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
