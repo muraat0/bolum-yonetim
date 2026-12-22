@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { lockFolder } = require('./lock');
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
 const DEFAULT_DATA_DIR = path.join(__dirname, '..', 'data', 'pg');
@@ -42,7 +43,11 @@ function connectServer(connectionString) {
 
 async function openEmbedded(dataDir) {
   const { PGlite } = require('@electric-sql/pglite');
-  if (!dataDir.startsWith('memory://')) fs.mkdirSync(dataDir, { recursive: true });
+  let unlock = () => {};
+  if (!dataDir.startsWith('memory://')) {
+    fs.mkdirSync(dataDir, { recursive: true });
+    unlock = await lockFolder(dataDir);
+  }
   const pg = await PGlite.create(dataDir, { parsers });
   // Parametresiz çağrılar birden çok komut içerebilir (migration dosyaları).
   const run = (conn) => async (sql, params) =>
@@ -50,7 +55,10 @@ async function openEmbedded(dataDir) {
   return {
     query: run(pg),
     tx: (fn) => pg.transaction((conn) => fn(run(conn))),
-    close: () => pg.close(),
+    close: async () => {
+      await pg.close();
+      await unlock();
+    },
   };
 }
 

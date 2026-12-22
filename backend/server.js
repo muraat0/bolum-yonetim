@@ -10,6 +10,11 @@ function lanAddress() {
   return Object.values(os.networkInterfaces()).flat().find((i) => i.family === 'IPv4' && !i.internal)?.address;
 }
 
+function fail(e) {
+  console.error(`Portal başlatılamadı: ${e.message || e.code}`);
+  process.exit(1);
+}
+
 async function main() {
   const db = await openDatabase();
   const server = createApp(db).listen(PORT, () => {
@@ -18,9 +23,13 @@ async function main() {
     if (lan) console.log(`Yerel Ağ Erişimi: http://${lan}:${PORT}`);
   });
 
+  server.on('error', (e) => {
+    fail(e.code === 'EADDRINUSE' ? new Error(`${PORT} numaralı port kullanımda. Portal zaten açık olabilir.`) : e);
+  });
+
   const stop = () => server.close(() => db.close().then(() => process.exit(0)));
-  process.on('SIGINT', stop);
-  process.on('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch(fail);

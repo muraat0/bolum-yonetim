@@ -99,5 +99,5 @@ if (require.main === module) {
     const added = await seed(db, { reset: process.argv.includes('--reset') });
     console.log(added ? 'Akademik Bölüm Yönetim Sistemi demo verisi hazırlandı.' : 'Demo veri zaten mevcut (sıfırlamak için: npm run seed -- --reset)');
     await db.close();
-  })().catch((e) => { console.error(e); process.exit(1); });
+  })().catch((e) => { console.error(`Demo veri eklenemedi: ${e.message || e.code}`); process.exit(1); });
 }
